@@ -1,0 +1,13 @@
+[package]
+name = "bff-cli"
+description = "CLI for the BFF computational-life simulation"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "bff"
+path = "src/main.rs"
+
+[dependencies]
+bff-core = { path = "../bff-core" }
+clap = { version = "4", features = ["derive"] }
