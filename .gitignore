@@ -1,0 +1,6 @@
+/target
+/.rustup
+/.cargo
+/reference
+/data
+/.gitdata
