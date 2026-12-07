@@ -76,6 +76,7 @@ fn spawn_run(
     trace: bool,
     spatial: bool,
     grid_w: usize,
+    grid_h: usize,
     interval: u64,
     render_every: u64,
 ) -> RunHandle {
@@ -446,6 +447,7 @@ struct App {
     replay_mode: bool,
     spatial: bool,
     grid_w: usize,
+    grid_h: usize,
     color_family: bool,
     rendered_family: bool,
     // live config
@@ -501,6 +503,7 @@ impl App {
             replay_mode: false,
             spatial: false,
             grid_w: 240,
+            grid_h: 135,
             color_family: false,
             rendered_family: false,
             num: 32_768,
@@ -565,7 +568,7 @@ impl App {
                     if self.handle.is_none() {
                         if ui.button("Start").clicked() {
                             if self.spatial {
-                                self.num = self.grid_w * 135;
+                                self.num = self.grid_w * self.grid_h;
                             }
                             self.handle = Some(spawn_run(
                                 self.num,
@@ -574,6 +577,7 @@ impl App {
                                 self.trace,
                                 self.spatial,
                                 self.grid_w,
+                                self.grid_h,
                                 16,
                                 8,
                             ));
@@ -1200,7 +1204,7 @@ impl eframe::App for App {
                                 .clicked()
                             {
                                 if self.spatial {
-                                    self.num = self.grid_w * 135;
+                                    self.num = self.grid_w * self.grid_h;
                                 }
                                 self.handle = Some(spawn_run(
                                     self.num,
@@ -1209,6 +1213,7 @@ impl eframe::App for App {
                                     self.trace,
                                     self.spatial,
                                     self.grid_w,
+                                    self.grid_h,
                                     16,
                                     8,
                                 ));

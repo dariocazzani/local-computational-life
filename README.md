@@ -1,5 +1,10 @@
 # Computational Life in Rust — replicating arXiv 2406.19108
 
+[![ci](https://github.com/dariocazzani/local-computational-life/actions/workflows/ci.yml/badge.svg)](https://github.com/dariocazzani/local-computational-life/actions/workflows/ci.yml)
+[![tag](https://img.shields.io/github/v/tag/dariocazzani/local-computational-life)](https://github.com/dariocazzani/local-computational-life/tags)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![paper](https://img.shields.io/badge/paper-arXiv%3A2406.19108-b31b1b)](https://arxiv.org/abs/2406.19108)
+
 Replication of *"Computational Life: How Well-formed, Self-replicating
 Programs Emerge from Simple Interaction"* (Agüera y Arcas, Alakuijala, Evans,
 Laurie, Mordvintsev, Niklasson, Randazzo, Versari — arXiv 2406.19108) plus a
