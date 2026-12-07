@@ -1,0 +1,14 @@
+[package]
+name = "bff-dash"
+description = "Live dashboard for watching self-replicators arise in the BFF soup"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "bff-dash"
+path = "src/main.rs"
+
+[dependencies]
+bff-core = { path = "../bff-core" }
+eframe = "0.31"
+egui_plot = "0.31"
