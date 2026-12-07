@@ -1,0 +1,9 @@
+[package]
+name = "bff-core"
+description = "Rust reimplementation of the BFF 'computational life' substrate (arXiv 2406.19108), faithful to paradigms-of-intelligence/cubff"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+rayon = "1"
+brotli = "9"
