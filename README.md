@@ -6,7 +6,6 @@
 [![tag](https://img.shields.io/github/v/tag/dariocazzani/local-computational-life)](https://github.com/dariocazzani/local-computational-life/tags)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![paper](https://img.shields.io/badge/paper-arXiv%3A2406.19108-b31b1b)](https://arxiv.org/abs/2406.19108)
-[![demo](https://img.shields.io/badge/demo-live%20in%20browser-2ea44f)](https://dariocazzani.github.io/local-computational-life/)
 
 > **Try it:** <https://dariocazzani.github.io/local-computational-life/> — the
 > soup runs in your browser (WASM), no install. Press **Start**.
