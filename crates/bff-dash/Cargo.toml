@@ -10,5 +10,6 @@ path = "src/main.rs"
 
 [dependencies]
 bff-core = { path = "../bff-core" }
+bff-render = { path = "../bff-render" }
 eframe = "0.31"
 egui_plot = "0.31"

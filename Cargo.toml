@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/bff-core", "crates/bff-cli", "crates/bff-dash", "crates/bff-web"]
+members = ["crates/bff-core", "crates/bff-cli", "crates/bff-dash", "crates/bff-render", "crates/bff-web"]
 resolver = "2"
 
 [workspace.package]

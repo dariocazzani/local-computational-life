@@ -502,8 +502,17 @@ name = "bff-dash"
 version = "0.1.0"
 dependencies = [
  "bff-core",
+ "bff-render",
  "eframe",
  "egui_plot",
+]
+
+[[package]]
+name = "bff-render"
+version = "0.1.0"
+dependencies = [
+ "bff-core",
+ "egui",
 ]
 
 [[package]]
@@ -511,6 +520,7 @@ name = "bff-web"
 version = "0.1.0"
 dependencies = [
  "bff-core",
+ "bff-render",
  "eframe",
  "egui",
  "egui_plot",

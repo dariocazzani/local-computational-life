@@ -1,0 +1,8 @@
+[package]
+name = "bff-render"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bff-core = { path = "../bff-core" }
+egui = "0.31"
