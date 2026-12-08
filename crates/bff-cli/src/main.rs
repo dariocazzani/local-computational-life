@@ -56,6 +56,9 @@ struct RunArgs {
     /// Maintain tracer tokens (unique-token transition detector).
     #[arg(long)]
     trace: bool,
+    /// Substrate: bff (default) or subleq.
+    #[arg(long, default_value = "bff")]
+    backend: String,
     /// Directory for raw soup snapshots (for dashboard playback).
     #[arg(long)]
     snapshots: Option<PathBuf>,
@@ -107,6 +110,9 @@ struct SweepArgs {
     /// CSV output path ('-' = stdout).
     #[arg(long, default_value = "-")]
     out: String,
+    /// Substrate: bff (default) or subleq.
+    #[arg(long, default_value = "bff")]
+    backend: String,
 }
 
 fn main() {
@@ -172,6 +178,13 @@ fn spatial(a: SpatialArgs) {
     );
 }
 
+fn backend(name: &str) -> bff_core::soup::Backend {
+    match name {
+        "subleq" => bff_core::soup::Backend::RSubleq4,
+        _ => bff_core::soup::Backend::Bff,
+    }
+}
+
 fn run(a: RunArgs) {
     let cfg = Config {
         num_programs: a.num,
@@ -179,6 +192,7 @@ fn run(a: RunArgs) {
         mutation_prob: soup::mutation_prob_from_f64(a.mut_rate),
         step_budget: lang::STEP_BUDGET,
         trace: a.trace,
+        backend: backend(a.backend.as_str()),
     };
     let mut sim = Soup::new(cfg);
     if let Some(dir) = &a.snapshots {
@@ -276,6 +290,7 @@ fn sweep(a: SweepArgs) {
             mutation_prob: soup::mutation_prob_from_f64(a.mut_rate),
             step_budget: lang::STEP_BUDGET,
             trace: true,
+            backend: backend(a.backend.as_str()),
         };
         let mut sim = Soup::new(cfg);
         // Heuristic transition detector: unique-token count collapses below

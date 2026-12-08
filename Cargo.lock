@@ -507,6 +507,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "bff-web"
+version = "0.1.0"
+dependencies = [
+ "bff-core",
+ "eframe",
+ "egui",
+ "egui_plot",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
 name = "bit-set"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

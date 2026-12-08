@@ -35,6 +35,23 @@ pub struct Config {
     pub step_budget: usize,
     /// Maintain tracer tokens (needed for unique-token / transition metrics).
     pub trace: bool,
+    /// Substrate language.
+    pub backend: Backend,
+}
+
+/// Which instruction set the soup evolves.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Backend {
+    /// Brainfuck-like BFF (the paper's main substrate).
+    Bff,
+    /// rSUBLEQ4 (the paper's counterexample substrate).
+    RSubleq4,
+}
+
+impl Default for Backend {
+    fn default() -> Self {
+        Backend::Bff
+    }
 }
 
 impl Default for Config {
@@ -45,6 +62,7 @@ impl Default for Config {
             mutation_prob: (DEFAULT_MUTATION_PROB * (1u64 << 30) as f64).round() as u32,
             step_budget: STEP_BUDGET,
             trace: false,
+            backend: Backend::default(),
         }
     }
 }
@@ -162,70 +180,48 @@ impl Soup {
         let ops = AtomicU64::new(0);
 
         // ---- Phase 1: execute each pair into its own result slot. ----
+        // rayon panics on wasm (no threads): sequential path there.
         {
-            let (soup, tokens, shuf, res) = (
-                &self.soup,
-                self.tokens.as_ref(),
-                &self.shuf,
-                &mut self.res,
-            );
-            res.par_iter_mut().enumerate().for_each(|(pi, r)| {
-                let p1 = shuf[2 * pi] as usize;
-                let p2 = shuf[2 * pi + 1] as usize;
-
-                let mut tape = [0u8; TAPE_LEN];
-                for j in 0..PROG_LEN {
-                    tape[j] = soup[p1 * PROG_LEN + j];
-                    tape[PROG_LEN + j] = soup[p2 * PROG_LEN + j];
-                }
-
-                let mut ttape = [0u64; TAPE_LEN];
-                if let Some(toks) = tokens {
-                    for j in 0..PROG_LEN {
-                        ttape[j] = toks[p1 * PROG_LEN + j];
-                        ttape[PROG_LEN + j] = toks[p2 * PROG_LEN + j];
-                    }
-                }
-
-                // Background mutation, identical to cubff's mutation stream.
-                if mp > 0 {
-                    for j in 0..TAPE_LEN {
-                        let rng = splitmix64(
-                            ((num as u64)
-                                .wrapping_mul(eseed)
-                                .wrapping_add(pi as u64))
-                                .wrapping_mul(2 * PROG_LEN as u64)
-                                + j as u64,
-                        );
-                        let prob = (rng >> 8) & ((1u64 << 30) - 1);
-                        if prob < mp {
-                            let repl = (rng & 0xFF) as u8;
-                            tape[j] = repl;
-                            if tokens.is_some() {
-                                let pos = if j < PROG_LEN {
-                                    p1 * PROG_LEN + j
-                                } else {
-                                    p2 * PROG_LEN + (j - PROG_LEN)
-                                };
-                                ttape[j] = trace::pack(epoch, pos as u64, repl);
-                            }
-                        }
-                    }
-                }
-
-                let n = evaluate(
-                    &mut tape,
-                    if tokens.is_some() {
-                        Some(&mut ttape)
-                    } else {
-                        None
-                    },
+            let soup = &self.soup;
+            let tokens = self.tokens.as_ref().map(|t| t.as_slice());
+            let shuf = &self.shuf;
+            #[cfg(not(target_family = "wasm"))]
+            self.res
+                .par_iter_mut()
+                .enumerate()
+                .for_each(|(pi, r)| {
+                    eval_pair(
+                        pi,
+                        r,
+                        soup,
+                        tokens,
+                        shuf,
+                        epoch,
+                        eseed,
+                        num,
+                        mp,
+                        &ops,
+                        self.cfg.backend,
+                        self.cfg.step_budget,
+                    )
+                });
+            #[cfg(target_family = "wasm")]
+            for (pi, r) in self.res.iter_mut().enumerate() {
+                eval_pair(
+                    pi,
+                    r,
+                    soup,
+                    tokens,
+                    shuf,
+                    epoch,
+                    eseed,
+                    num,
+                    mp,
+                    &ops,
+                    self.cfg.backend,
                     self.cfg.step_budget,
                 );
-                r.tape = tape;
-                r.ttape = ttape;
-                ops.fetch_add(n as u64, Relaxed);
-            });
+            }
         }
 
         // ---- Phase 2: scatter results back into soup slots. ----
@@ -281,3 +277,82 @@ impl Soup {
 /// Re-export for convenience.
 pub use crate::lang::parse as parse_program;
 pub use lang::Op;
+
+
+/// One interaction: build tape from the pair, mutate, evaluate, store result.
+/// Free function so both the parallel and the wasm-sequential path share it.
+#[allow(clippy::too_many_arguments)]
+fn eval_pair(
+    pi: usize,
+    r: &mut Res,
+    soup: &[u8],
+    tokens: Option<&[u64]>,
+    shuf: &[u32],
+    epoch: u64,
+    eseed: u64,
+    num: usize,
+    mp: u64,
+    ops: &AtomicU64,
+    backend: Backend,
+    step_budget: usize,
+) {
+    let p1 = shuf[2 * pi] as usize;
+    let p2 = shuf[2 * pi + 1] as usize;
+
+    let mut tape = [0u8; TAPE_LEN];
+    for j in 0..PROG_LEN {
+        tape[j] = soup[p1 * PROG_LEN + j];
+        tape[PROG_LEN + j] = soup[p2 * PROG_LEN + j];
+    }
+
+    let mut ttape = [0u64; TAPE_LEN];
+    if let Some(toks) = tokens {
+        for j in 0..PROG_LEN {
+            ttape[j] = toks[p1 * PROG_LEN + j];
+            ttape[PROG_LEN + j] = toks[p2 * PROG_LEN + j];
+        }
+    }
+
+    // Background mutation, identical to cubff's mutation stream.
+    if mp > 0 {
+        for j in 0..TAPE_LEN {
+            let rng = splitmix64(
+                ((num as u64)
+                    .wrapping_mul(eseed)
+                    .wrapping_add(pi as u64))
+                    .wrapping_mul(2 * PROG_LEN as u64)
+                    + j as u64,
+            );
+            let prob = (rng >> 8) & ((1u64 << 30) - 1);
+            if prob < mp {
+                let repl = (rng & 0xFF) as u8;
+                tape[j] = repl;
+                if tokens.is_some() {
+                    let pos = if j < PROG_LEN {
+                        p1 * PROG_LEN + j
+                    } else {
+                        p2 * PROG_LEN + (j - PROG_LEN)
+                    };
+                    ttape[j] = trace::pack(epoch, pos as u64, repl);
+                }
+            }
+        }
+    }
+
+    let n = if backend == Backend::RSubleq4 {
+        crate::subleq::evaluate_subleq4(&mut tape, step_budget)
+    } else {
+        evaluate(
+            &mut tape,
+            if tokens.is_some() {
+                Some(&mut ttape)
+            } else {
+                None
+            },
+            step_budget,
+        )
+    };
+    r.tape = tape;
+    r.ttape = ttape;
+    ops.fetch_add(n as u64, Relaxed);
+}

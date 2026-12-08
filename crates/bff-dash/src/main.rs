@@ -149,6 +149,7 @@ fn spawn_run(
                     mutation_prob: mp,
                     step_budget: STEP_BUDGET,
                     trace,
+                    backend: Default::default(),
                 };
                 let mut sim = Soup::new(cfg);
                 while !w_stop.load(Relaxed) {
