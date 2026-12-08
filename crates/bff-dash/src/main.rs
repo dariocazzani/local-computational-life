@@ -926,6 +926,11 @@ impl eframe::App for App {
                                 );
                             }
                         });
+                        if let Some(s) = bff_render::bff_view(&tape) {
+                            ui.label(
+                                egui::RichText::new(s).monospace().size(13.0).color(LIFE),
+                            );
+                        }
                     }
                 });
         }
