@@ -4,3 +4,8 @@
 /reference
 /data
 /.gitdata
+
+# scratch
+.tmp-chrome/
+site-test/
+.tmp-imp/
