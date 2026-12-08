@@ -1,9 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
 
-/**
- * Web entry point: eframe drives us from the canvas element in index.html.
- */
 export function wasm_start(): void;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;

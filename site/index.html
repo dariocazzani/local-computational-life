@@ -5,15 +5,30 @@
 <title>Computational Life</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23121418'/%3E%3Crect x='1' y='1' width='3' height='3' fill='%2360cd78'/%3E%3Crect x='4' y='4' width='3' height='3' fill='%2360cd78'/%3E%3C/svg%3E">
 <style>
-  html, body { margin: 0; height: 100%; background: #12141 8; background: #121418; }
+  html, body { margin: 0; height: 100%; background: #121418; }
   canvas { width: 100vw; height: 100vh; display: block; }
 </style>
 </head>
 <body>
 <canvas id="canvas"></canvas>
+<script>
+  // Surface any startup trap on the page itself.
+  const show = (what, err) => {
+    document.body.innerHTML = '<pre style="color:#ff6666;padding:24px;white-space:pre-wrap;font:13px monospace">'
+      + what + ': ' + ((err && (err.stack || err.message)) || err) + '</pre>';
+  };
+  window.addEventListener('error', e => {
+    // egui resizes the canvas inside a ResizeObserver callback; browsers
+    // report that loop as an "error". Harmless — don't surface it.
+    const msg = String((e.error && e.error.stack) || e.message || '');
+    if (msg.includes('ResizeObserver')) return;
+    show('PAGE ERROR', e.error || e.message);
+  });
+  window.addEventListener('unhandledrejection', e => show('PROMISE ERROR', e.reason));
+</script>
 <script type="module">
   import init from './bff-web.js';
-  init();
+  init().catch(err => show('WASM ERROR', err));
 </script>
 </body>
 </html>
